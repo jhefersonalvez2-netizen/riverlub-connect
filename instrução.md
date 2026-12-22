@@ -320,3 +320,11 @@ A interface também possui **Copiar diagnóstico** e **Eventos e logs**. Usar is
 ---
 
 **Estado ao encerrar esta investigação:** **v0.4.5 funcional no segundo computador**, fluxo WhatsApp → orçamento validado. **Primeiro computador não revalidado**. Este arquivo descreve o histórico conhecido; novos incidentes devem ser acrescentados com data, versão, erro reproduzido, correção e validação.
+
+
+## 9. Incidente de 21–22/12/2026 — falha de Socket no novo pareamento
+
+- Banco/API: novos agentes da oficina 1 chegaram a registrar `Cannot read properties of null (reading 'Socket')`. A revogação de tokens não resolve a falha do navegador.
+- Causa compatível com o incidente upstream [#201988](https://github.com/wwebjs/whatsapp-web.js/issues/201988): o WhatsApp Web passou a usar `/login/`, onde o módulo antigo WAWebSocketModel não está disponível.
+- Correção v0.4.6: agente 1.3.10, dependência npm fixada em 1.34.8 e backport do commit oficial [38eb45b](https://github.com/wwebjs/whatsapp-web.js/commit/38eb45b2759450cc6fccb6a7a3f2cbc3bdb87db2), com validação dos hashes antes/depois. A versão estável inclui o fix de media ID anterior. Não altera LocalAuth nem a fila.
+- O teste `node --test vendor/whatsapp-agent/test/socket-compat.test.cjs` reproduz a ausência do Socket em /login, valida emissão/renovação de QR, autenticação simulada, reconexão e sessão existente. A confirmação final requer QR e autenticação em um Windows real; não confundir teste isolado com conexão real.

@@ -25,9 +25,9 @@ jobs:
           npm audit --omit=dev --audit-level=high
       - name: Validate bundled WhatsApp agent
         run: |
-          npm install --package-lock-only --omit=dev --ignore-scripts --prefix vendor/whatsapp-agent
           npm ci --omit=dev --ignore-scripts --prefix vendor/whatsapp-agent
           node vendor/whatsapp-agent/patches/apply-media-id-fix.cjs
+          node --test vendor/whatsapp-agent/test/socket-compat.test.cjs
           node --check vendor/whatsapp-agent/src/index.js
           npm audit --omit=dev --json --prefix vendor/whatsapp-agent > /tmp/agent-audit.json || true
       - name: Enforce agent security policy
@@ -97,9 +97,22 @@ jobs:
           Copy-Item (Get-Command node.exe).Source vendor/node/node.exe -Force
       - name: Prepare WhatsApp agent runtime
         run: |
-          npm install --package-lock-only --omit=dev --ignore-scripts --prefix vendor/whatsapp-agent
           npm ci --omit=dev --ignore-scripts --prefix vendor/whatsapp-agent
           node vendor/whatsapp-agent/patches/apply-media-id-fix.cjs
+          node --test vendor/whatsapp-agent/test/socket-compat.test.cjs
+      - name: Test Socket patch in installed Chrome (isolated CDP fixture)
+        shell: pwsh
+        run: |
+          $candidates = @(
+            "$env:ProgramFiles\Google\Chrome\Application\chrome.exe",
+            "${env:ProgramFiles(x86)}\Google\Chrome\Application\chrome.exe",
+            "$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe",
+            "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe"
+          )
+          $browser = $candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $browser) { throw "Chrome/Edge not found on Windows runner" }
+          $env:RIVERLUB_TEST_CHROME = $browser
+          node --test vendor/whatsapp-agent/test/socket-browser.test.cjs
       - name: Smoke test bundled WhatsApp agent startup
         shell: pwsh
         run: ./scripts/smoke-whatsapp-agent.ps1
