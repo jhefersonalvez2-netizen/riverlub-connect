@@ -25,9 +25,9 @@ jobs:
           npm audit --omit=dev --audit-level=high
       - name: Validate bundled WhatsApp agent
         run: |
-          npm install --package-lock-only --omit=dev --ignore-scripts --prefix vendor/whatsapp-agent
           npm ci --omit=dev --ignore-scripts --prefix vendor/whatsapp-agent
           node vendor/whatsapp-agent/patches/apply-media-id-fix.cjs
+          node --test vendor/whatsapp-agent/test/socket-compat.test.cjs
           node --check vendor/whatsapp-agent/src/index.js
           npm audit --omit=dev --json --prefix vendor/whatsapp-agent > /tmp/agent-audit.json || true
       - name: Enforce agent security policy
@@ -97,9 +97,9 @@ jobs:
           Copy-Item (Get-Command node.exe).Source vendor/node/node.exe -Force
       - name: Prepare WhatsApp agent runtime
         run: |
-          npm install --package-lock-only --omit=dev --ignore-scripts --prefix vendor/whatsapp-agent
           npm ci --omit=dev --ignore-scripts --prefix vendor/whatsapp-agent
           node vendor/whatsapp-agent/patches/apply-media-id-fix.cjs
+          node --test vendor/whatsapp-agent/test/socket-compat.test.cjs
       - name: Smoke test bundled WhatsApp agent startup
         shell: pwsh
         run: ./scripts/smoke-whatsapp-agent.ps1
